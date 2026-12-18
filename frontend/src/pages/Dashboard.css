@@ -1,0 +1,294 @@
+.dashboard-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f1f5f9;
+}
+
+.main-content {
+  flex: 1;
+  padding: 30px;
+  min-width: 0;
+}
+
+.welcome-section,
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.welcome-section {
+  margin: 30px 0;
+}
+
+.welcome-section h1 {
+  font-size: 30px;
+  margin: 10px 0;
+  color: #142b45;
+}
+
+.welcome-section p,
+.section-heading p {
+  color: #64748b;
+}
+
+.eyebrow {
+  color: #168a83 !important;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+}
+
+.status-pill {
+  background: #dcfce7;
+  color: #15803d;
+  padding: 10px 16px;
+  border-radius: 30px;
+  font-size: 13px;
+}
+
+.status-pill span {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: #22c55e;
+  border-radius: 50%;
+  margin-right: 7px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.stat-card,
+.planning-card,
+.map-section,
+.result-message {
+  background: white;
+  padding: 24px;
+  border-radius: 14px;
+  box-shadow: 0 3px 15px rgba(0,0,0,0.04);
+}
+
+.stat-card svg {
+  color: #168a83;
+  margin-bottom: 15px;
+}
+
+.stat-card p {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.stat-card h2 {
+  font-size: 17px;
+  margin-top: 8px;
+}
+
+.section-heading {
+  margin-bottom: 22px;
+}
+
+.section-heading h2 {
+  color: #142b45;
+  font-size: 21px;
+  margin-bottom: 7px;
+}
+
+.section-heading > svg {
+  color: #168a83;
+}
+
+.route-form {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.form-group input {
+  padding: 13px;
+  border: 1px solid #dbe3ed;
+  border-radius: 8px;
+  outline: none;
+  font-size: 14px;
+  width: 100%;
+}
+
+.form-group input:focus {
+  border-color: #168a83;
+}
+
+.search-button {
+  grid-column: span 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 14px;
+  background: #087f78;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+.search-button:hover {
+  background: #066760;
+}
+
+.map-section {
+  margin-top: 25px;
+}
+
+.map-section .leaflet-container {
+  height: 400px;
+  width: 100%;
+  border-radius: 10px;
+  z-index: 1;
+}
+
+.result-message {
+  margin-top: 25px;
+  line-height: 1.8;
+}
+
+@media (max-width: 900px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .main-content {
+    padding: 16px;
+  }
+
+  .stats-grid,
+  .route-form {
+    grid-template-columns: 1fr;
+  }
+
+  .search-button {
+    grid-column: span 1;
+  }
+
+  .welcome-section {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+.map-section {
+  display: block;
+  width: 100%;
+  min-height: 480px;
+  overflow: visible;
+}
+
+.map-section .leaflet-container {
+  display: block;
+  height: 400px !important;
+  min-height: 400px;
+  width: 100%;
+  position: relative;
+  z-index: 1;
+}
+.map-section {
+  width: 100%;
+  overflow: hidden;
+}
+
+.map-section .leaflet-container {
+  height: 400px !important;
+  width: 100% !important;
+  overflow: hidden;
+  position: relative;
+}
+
+.route-results {
+  margin-top: 30px;
+}
+
+.route-results h2 {
+  margin-bottom: 8px;
+}
+
+.route-results > p {
+  color: #64748b;
+  margin-bottom: 20px;
+}
+
+.route-results-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+@media (max-width: 768px) {
+  .route-results-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* Weather Intelligence Section */
+
+.weather-section {
+  margin-top: 30px;
+  margin-bottom: 30px;
+}
+
+.weather-section h2 {
+  font-size: 22px;
+  color: #1e293b;
+  margin-bottom: 8px;
+}
+
+.weather-section > p {
+  color: #64748b;
+  font-size: 15px;
+  margin-bottom: 20px;
+}
+
+/* Route Results Section */
+
+.route-results {
+  margin-top: 30px;
+}
+
+.route-results h2 {
+  margin-bottom: 8px;
+}
+
+.route-results > p {
+  color: #64748b;
+  margin-bottom: 20px;
+}
+
+.route-results-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+@media (max-width: 768px) {
+  .route-results-grid {
+    grid-template-columns: 1fr;
+  }
+}

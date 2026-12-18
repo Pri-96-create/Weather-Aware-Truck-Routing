@@ -1,0 +1,26 @@
+.top-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 0 20px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.top-header h3 {
+  color: #142b45;
+  font-size: 18px;
+}
+
+.top-header p {
+  color: #64748b;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.header-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #334155;
+  font-size: 14px;
+}
