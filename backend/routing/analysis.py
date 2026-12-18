@@ -1,23 +1,7 @@
 
-from concurrent.futures import ThreadPoolExecutor
-
 from routing.checkpoints import generate_checkpoints
-from weather.services import get_weather_for_checkpoint
+from weather.services import get_weather_for_checkpoints
 from risk_engine.services import calculate_checkpoint_risk
-
-
-def fetch_checkpoint_weather(checkpoint):
-    try:
-        weather = get_weather_for_checkpoint(
-            latitude=checkpoint["latitude"],
-            longitude=checkpoint["longitude"],
-            arrival_time=checkpoint["estimated_arrival"]
-        )
-        return weather, None
-
-    except Exception as error:
-        return None, str(error)
-
 
 def analyze_route_weather(
     route,
@@ -39,13 +23,16 @@ def analyze_route_weather(
         interval_miles=interval_miles
     )
 
-    with ThreadPoolExecutor(max_workers=5) as executor:
-        weather_results = list(
-            executor.map(fetch_checkpoint_weather, checkpoints)
-        )
+    try:
+        weather_results = get_weather_for_checkpoints(checkpoints)
+        weather_errors = [None] * len(checkpoints)
 
-    for checkpoint, (weather, error) in zip(
-        checkpoints, weather_results
+    except Exception as error:
+        weather_results = [None] * len(checkpoints)
+        weather_errors = [str(error)] * len(checkpoints)
+
+    for checkpoint, weather, error in zip(
+        checkpoints, weather_results, weather_errors
     ):
         checkpoint["weather"] = weather
         checkpoint["weather_error"] = error

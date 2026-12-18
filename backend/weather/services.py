@@ -6,19 +6,20 @@ from datetime import datetime, timezone
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
 
 
-def get_weather_for_checkpoint(latitude, longitude, arrival_time):
-    target_time = datetime.fromisoformat(
-        arrival_time.replace("Z", "+00:00")
-    )
+def get_weather_for_checkpoints(checkpoints):
+    if not checkpoints:
+        return []
 
-    if target_time.tzinfo is None:
-        target_time = target_time.replace(tzinfo=timezone.utc)
+    latitudes = []
+    longitudes = []
 
-    target_time = target_time.astimezone(timezone.utc)
+    for checkpoint in checkpoints:
+        latitudes.append(str(checkpoint["latitude"]))
+        longitudes.append(str(checkpoint["longitude"]))
 
     params = {
-        "latitude": latitude,
-        "longitude": longitude,
+        "latitude": ",".join(latitudes),
+        "longitude": ",".join(longitudes),
         "hourly": "temperature_2m,wind_speed_10m,rain,snowfall,weather_code",
         "wind_speed_unit": "mph",
         "precipitation_unit": "inch",
@@ -28,13 +29,12 @@ def get_weather_for_checkpoint(latitude, longitude, arrival_time):
 
     response = None
 
-    # Retry up to 3 times if the weather API temporarily fails.
     for attempt in range(3):
         try:
             response = requests.get(
                 OPEN_METEO_URL,
                 params=params,
-                timeout=30
+                timeout=60
             )
             response.raise_for_status()
             break
@@ -42,59 +42,71 @@ def get_weather_for_checkpoint(latitude, longitude, arrival_time):
         except requests.RequestException:
             if attempt == 2:
                 raise
-            time.sleep(2 * (attempt + 1))
+
+            time.sleep(5 * (attempt + 1))
 
     data = response.json()
-    hourly = data.get("hourly", {})
-    times = hourly.get("time", [])
 
-    if not times:
-        raise ValueError("Weather forecast is unavailable.")
+    if isinstance(data, dict):
+        data = [data]
 
-    forecast_times = []
+    if len(data) != len(checkpoints):
+        raise ValueError("Weather data count does not match checkpoints.")
 
-    for time_value in times:
-        forecast_dt = datetime.fromisoformat(
-            time_value.replace("Z", "+00:00")
+    results = []
+
+    for checkpoint, location_data in zip(checkpoints, data):
+        target_time = datetime.fromisoformat(
+            checkpoint["estimated_arrival"].replace("Z", "+00:00")
         )
 
-        if forecast_dt.tzinfo is None:
-            forecast_dt = forecast_dt.replace(tzinfo=timezone.utc)
+        if target_time.tzinfo is None:
+            target_time = target_time.replace(tzinfo=timezone.utc)
 
-        forecast_times.append(forecast_dt.astimezone(timezone.utc))
+        target_time = target_time.astimezone(timezone.utc)
 
-    target_hour = target_time.replace(
-        minute=0, second=0, microsecond=0
-    )
+        hourly = location_data.get("hourly", {})
+        times = hourly.get("time", [])
 
-    closest_index = min(
-        range(len(forecast_times)),
-        key=lambda i: abs(forecast_times[i] - target_hour)
-    )
+        if not times:
+            raise ValueError("Weather forecast unavailable.")
 
-    temperature_values = hourly.get("temperature_2m", [])
+        forecast_times = [
+            datetime.fromisoformat(t.replace("Z", "+00:00")).replace(
+                tzinfo=timezone.utc
+            )
+            for t in times
+        ]
 
-    temperature = (
-        temperature_values[closest_index]
-        if len(temperature_values) > closest_index
-        else None
-    )
+        target_hour = target_time.replace(
+            minute=0, second=0, microsecond=0
+        )
 
-    wind = hourly["wind_speed_10m"][closest_index]
-    rain = hourly["rain"][closest_index]
-    snow_cm = hourly["snowfall"][closest_index]
-    weather_code = hourly["weather_code"][closest_index]
+        closest_index = min(
+            range(len(forecast_times)),
+            key=lambda i: abs(forecast_times[i] - target_hour)
+        )
 
-    snow_inches = (
-        round(snow_cm / 2.54, 3)
-        if snow_cm is not None else None
-    )
+        def get_value(key):
+            values = hourly.get(key, [])
+            return (
+                values[closest_index]
+                if closest_index < len(values)
+                else None
+            )
 
-    return {
-        "forecast_time": times[closest_index],
-        "temperature_c": temperature,
-        "wind_mph": wind,
-        "rain_inches_per_hour": rain,
-        "snow_inches_per_hour": snow_inches,
-        "weather_code": weather_code
-    }
+        snow_cm = get_value("snowfall")
+
+        results.append({
+            "forecast_time": times[closest_index],
+            "temperature_c": get_value("temperature_2m"),
+            "wind_mph": get_value("wind_speed_10m"),
+            "rain_inches_per_hour": get_value("rain"),
+            "snow_inches_per_hour": (
+                round(snow_cm / 2.54, 3)
+                if snow_cm is not None else None
+            ),
+            "weather_code": get_value("weather_code")
+        })
+
+    return results
