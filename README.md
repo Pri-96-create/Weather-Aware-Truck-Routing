@@ -402,6 +402,16 @@ This project is developed collaboratively with separate frontend and backend res
 ### 8. Backend API Response
 ![Backend API Response](screenshots/Backend%20API%20response.png)
 
+## 🚀 Live Demo
+
+[**Click Here to Visit Weather-Aware Truck Routing Website**](https://weather-aware-truck-routing-bice-one.vercel.app/)
+
+## 🔗 Project Links
+
+- [GitHub Repository](https://github.com/Pri-96-create/Weather-Aware-Truck-Routing)
+- [Live Website](https://weather-aware-truck-routing-bice-one.vercel.app/)
+- [Backend API](https://weather-aware-truck-routing-api-29wl.onrender.com)
+
 ## 📜 License
 
 This project is developed for educational and academic purposes.
