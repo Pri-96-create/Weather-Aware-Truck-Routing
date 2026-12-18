@@ -1,6 +1,5 @@
 
 import requests
-import time
 from datetime import datetime, timezone
 
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
@@ -10,16 +9,16 @@ def get_weather_for_checkpoints(checkpoints):
     if not checkpoints:
         return []
 
-    latitudes = []
-    longitudes = []
-
-    for checkpoint in checkpoints:
-        latitudes.append(str(checkpoint["latitude"]))
-        longitudes.append(str(checkpoint["longitude"]))
+    latitudes = ",".join(
+        str(checkpoint["latitude"]) for checkpoint in checkpoints
+    )
+    longitudes = ",".join(
+        str(checkpoint["longitude"]) for checkpoint in checkpoints
+    )
 
     params = {
-        "latitude": ",".join(latitudes),
-        "longitude": ",".join(longitudes),
+        "latitude": latitudes,
+        "longitude": longitudes,
         "hourly": "temperature_2m,wind_speed_10m,rain,snowfall,weather_code",
         "wind_speed_unit": "mph",
         "precipitation_unit": "inch",
@@ -27,25 +26,17 @@ def get_weather_for_checkpoints(checkpoints):
         "forecast_days": 16
     }
 
-    response = None
+    try:
+        response = requests.get(
+            OPEN_METEO_URL,
+            params=params,
+            timeout=(5, 15)
+        )
+        response.raise_for_status()
+        data = response.json()
 
-    for attempt in range(3):
-        try:
-            response = requests.get(
-                OPEN_METEO_URL,
-                params=params,
-                timeout=60
-            )
-            response.raise_for_status()
-            break
-
-        except requests.RequestException:
-            if attempt == 2:
-                raise
-
-            time.sleep(5 * (attempt + 1))
-
-    data = response.json()
+    except requests.RequestException as error:
+        raise Exception(f"Weather service unavailable: {error}")
 
     if isinstance(data, dict):
         data = [data]
@@ -72,9 +63,7 @@ def get_weather_for_checkpoints(checkpoints):
             raise ValueError("Weather forecast unavailable.")
 
         forecast_times = [
-            datetime.fromisoformat(t.replace("Z", "+00:00")).replace(
-                tzinfo=timezone.utc
-            )
+            datetime.fromisoformat(t).replace(tzinfo=timezone.utc)
             for t in times
         ]
 
@@ -89,11 +78,7 @@ def get_weather_for_checkpoints(checkpoints):
 
         def get_value(key):
             values = hourly.get(key, [])
-            return (
-                values[closest_index]
-                if closest_index < len(values)
-                else None
-            )
+            return values[closest_index] if closest_index < len(values) else None
 
         snow_cm = get_value("snowfall")
 
