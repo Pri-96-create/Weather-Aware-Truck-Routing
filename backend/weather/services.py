@@ -1,6 +1,10 @@
 
-import requests
+import hashlib
+import json
 from datetime import datetime, timezone
+
+import requests
+from django.core.cache import cache
 
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
 
@@ -26,17 +30,35 @@ def get_weather_for_checkpoints(checkpoints):
         "forecast_days": 16
     }
 
-    try:
-        response = requests.get(
-            OPEN_METEO_URL,
-            params=params,
-            timeout=(5, 15)
-        )
-        response.raise_for_status()
-        data = response.json()
+    cache_data = {
+        "latitude": latitudes,
+        "longitude": longitudes,
+        "params": params
+    }
 
-    except requests.RequestException as error:
-        raise Exception(f"Weather service unavailable: {error}")
+    cache_hash = hashlib.sha256(
+        json.dumps(cache_data, sort_keys=True).encode()
+    ).hexdigest()
+
+    cache_key = f"open_meteo:{cache_hash}"
+
+    data = cache.get(cache_key)
+
+    if data is None:
+        try:
+            response = requests.get(
+                OPEN_METEO_URL,
+                params=params,
+                timeout=(5, 15)
+            )
+            response.raise_for_status()
+            data = response.json()
+
+            # Cache successful weather response for 30 minutes
+            cache.set(cache_key, data, timeout=1800)
+
+        except requests.RequestException as error:
+            raise Exception(f"Weather service unavailable: {error}")
 
     if isinstance(data, dict):
         data = [data]
@@ -78,7 +100,11 @@ def get_weather_for_checkpoints(checkpoints):
 
         def get_value(key):
             values = hourly.get(key, [])
-            return values[closest_index] if closest_index < len(values) else None
+            return (
+                values[closest_index]
+                if closest_index < len(values)
+                else None
+            )
 
         snow_cm = get_value("snowfall")
 

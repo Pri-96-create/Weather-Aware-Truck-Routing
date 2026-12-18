@@ -144,3 +144,12 @@ CORS_ALLOW_ALL_ORIGINS = False
 
 # Default primary key
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Cache configuration
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "weather-routing-cache",
+        "TIMEOUT": 1800,
+    }
+}
