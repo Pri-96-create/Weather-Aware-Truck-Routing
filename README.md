@@ -412,6 +412,13 @@ This project is developed collaboratively with separate frontend and backend res
 - [Live Website](https://weather-aware-truck-routing-bice-one.vercel.app/)
 - [Backend API](https://weather-aware-truck-routing-api-29wl.onrender.com)
 
+
+## 🎥 Project Demo Video
+
+Watch the complete project demonstration:
+
+[![Watch Demo](https://img.shields.io/badge/Watch-Loom%20Demo-purple?style=for-the-badge&logo=loom)](https://www.loom.com/share/de7b81789fe84372b27442902e0a790e)
+
 ## 📜 License
 
 This project is developed for educational and academic purposes.
