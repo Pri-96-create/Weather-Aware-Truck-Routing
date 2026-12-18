@@ -23,7 +23,7 @@ import WeatherCard from "../components/WeatherCard";
 
 import "./Dashboard.css";
 
-const API_URL = "http://10.89.96.20:8000/api/routes/";
+const API_URL = `${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api/"}routes/`;
 
 const RISK_ORDER = {
   Low: 0,

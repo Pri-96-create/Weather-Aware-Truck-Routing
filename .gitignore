@@ -1,11 +1,27 @@
+# Node.js
 node_modules/
 frontend/node_modules/
-backend/venv/
+
+# Python
 venv/
-.env
-*.pyc
+backend/venv/
 __pycache__/
+*.py[cod]
+*.pyc
+
+# Django database
+db.sqlite3
+*.sqlite3
+backend/db.sqlite3
+
+# Environment variables
+.env
+.env.*
+
+# Build files
 dist/
 build/
-backend/db.sqlite3
-*.sqlite3
+
+# IDE settings
+.idea/
+.vscode/
